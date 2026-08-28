@@ -1,0 +1,41 @@
+{
+  "seed": 42,
+  "device": "cpu",
+  "dataset": {
+    "name": "mutag",
+    "task": "graph_classification",
+    "root": "data/raw",
+    "split_seed": 42,
+    "validation_split": 0.2,
+    "test_split": 0.2
+  },
+  "model": {
+    "type": "qgcn",
+    "hidden_dim": 12,
+    "num_layers": 2,
+    "dropout": 0.2,
+    "pooling": "mean"
+  },
+  "quantum": {
+    "encoding": "angle",
+    "ansatz": "ryrz",
+    "entanglement": "linear",
+    "depth": 2,
+    "n_qubits": 4,
+    "measurement": "zx",
+    "quantum_input_dim": 4,
+    "theta_init_std": 0.1
+  },
+  "training": {
+    "epochs": 30,
+    "learning_rate": 0.05,
+    "weight_decay": 0.0005,
+    "batch_size": 16,
+    "patience": 10,
+    "optimizer": "adam"
+  },
+  "experiment": {
+    "name": "manual_m4_mutag_qgcn_zx_base_s42",
+    "output_dir": "experiments/multiscale"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "seed": 43,
+  "device": "cpu",
+  "dataset": {
+    "name": "cora",
+    "task": "node_classification",
+    "root": "data/raw",
+    "split_seed": 42
+  },
+  "model": {
+    "type": "gcn",
+    "hidden_dim": 16,
+    "num_layers": 2,
+    "dropout": 0.5,
+    "activation": "relu",
+    "pooling": "mean"
+  },
+  "training": {
+    "epochs": 40,
+    "learning_rate": 0.01,
+    "weight_decay": 0.0005,
+    "patience": 15,
+    "optimizer": "adam"
+  },
+  "experiment": {
+    "name": "m4_cora_gcn_baseline_s43",
+    "output_dir": "experiments\\multiscale"
+  }
+}

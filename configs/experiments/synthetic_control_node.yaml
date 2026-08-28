@@ -1,0 +1,46 @@
+# Stage 2 experiment: Control: identical features, structure-only labels
+seed: 42
+device: cpu
+
+dataset:
+  name: topology_controlled_node
+  task: node_classification
+  root: data/raw
+  split_seed: 42
+
+model:
+  type: adaptive_topology_qgcn
+  hidden_dim: 8
+  num_layers: 2
+  dropout: 0.0
+  pooling: mean
+
+quantum:
+  backend: aer_statevector
+  n_qubits: 4
+  depth: 1
+  quantum_input_dim: 4
+  encoding: angle
+  ansatz: ryrz
+  entanglement: ring
+  measurement: z_all
+  theta_init_std: 0.1
+  adaptive:
+    enabled: true
+    scale: 0.1
+    hidden: 8
+
+topology:
+  features: [degree, normalized_degree]
+
+training:
+  epochs: 25
+  learning_rate: 0.05
+  weight_decay: 5.0e-4
+  batch_size: 16
+  patience: 15
+  optimizer: adam
+
+experiment:
+  name: synthetic_control_node
+  output_dir: experiments

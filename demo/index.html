@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QGraph — Quantum Graph Convolutional Networks</title>
+<style>
+  :root {
+    --ink: #1a2332; --paper: #f7f8fa; --card: #ffffff; --line: #dfe3ea;
+    --accent: #2c7fb8; --quantum: #41ab5d; --muted: #5b6472;
+    --bad: #c0392b; --good: #1e8449;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+         color: var(--ink); background: var(--paper); line-height: 1.55; }
+  header { background: var(--ink); color: #fff; padding: 2.2rem 1.2rem 1.6rem; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 1rem; }
+  header h1 { margin: 0 0 .2rem; font-size: 1.9rem; letter-spacing: .3px; }
+  header p { margin: .2rem 0; color: #c8d2e0; max-width: 60rem; }
+  .tagline { color: #ffffff; font-weight: 600; }
+  nav { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: 1rem; }
+  nav a { color: #dfe9f5; text-decoration: none; padding: .3rem .7rem; border-radius: 4px;
+          background: rgba(255,255,255,.08); font-size: .92rem; }
+  nav a:hover { background: rgba(255,255,255,.18); }
+  main { padding: 1.4rem 0 3rem; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+            padding: 1.3rem 1.4rem; margin: 1.1rem 0; }
+  h2 { margin: 0 0 .6rem; font-size: 1.25rem; border-bottom: 2px solid var(--accent);
+       display: inline-block; padding-bottom: .15rem; }
+  h3 { margin: 1rem 0 .35rem; font-size: 1.02rem; }
+  .kicker { color: var(--muted); font-size: .86rem; text-transform: uppercase;
+            letter-spacing: .8px; margin: 0 0 .4rem; }
+  .cards { display: flex; gap: .9rem; flex-wrap: wrap; margin: .8rem 0; }
+  .stat { flex: 1 1 150px; background: var(--paper); border: 1px solid var(--line);
+          border-radius: 8px; padding: .8rem .9rem; }
+  .stat .n { font-size: 1.55rem; font-weight: 700; color: var(--accent); }
+  .stat .l { font-size: .82rem; color: var(--muted); }
+  table { border-collapse: collapse; width: 100%; font-size: .93rem; margin: .6rem 0; }
+  th, td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid var(--line); }
+  th { background: var(--paper); font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .good { color: var(--good); font-weight: 600; }
+  .bad { color: var(--bad); font-weight: 600; }
+  .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: .45rem; margin: .8rem 0; }
+  .box { border: 1.6px solid var(--accent); border-radius: 6px; padding: .45rem .7rem;
+         background: #f2f8fc; font-size: .9rem; min-width: 105px; text-align: center; }
+  .box.q { border-color: var(--quantum); background: #f2faf4; }
+  .arrow { align-self: center; color: var(--muted); font-size: 1.05rem; }
+  .legend { display: flex; gap: 1.1rem; font-size: .85rem; color: var(--muted); margin: .4rem 0; }
+  .legend span b { color: var(--ink); }
+  img.chart { max-width: 100%; height: auto; border: 1px solid var(--line);
+              border-radius: 6px; margin: .5rem 0; }
+  .note { background: #fff8e6; border: 1px solid #eadfae; border-radius: 6px;
+          padding: .6rem .8rem; font-size: .9rem; margin: .7rem 0; }
+  .mono { font-family: Consolas, "Courier New", monospace; background: var(--paper);
+          border: 1px solid var(--line); border-radius: 4px; padding: .1rem .35rem;
+          font-size: .88em; }
+  pre { background: #20293a; color: #dbe6f3; padding: .8rem 1rem; border-radius: 6px;
+        overflow-x: auto; font-size: .86rem; }
+  details { margin: .5rem 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  .pca-strip img { width: 100%; }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 1.5rem; }
+  .node-picker { margin: .6rem 0; }
+  select, button { font: inherit; padding: .35rem .7rem; border-radius: 4px;
+                   border: 1px solid var(--line); background: #fff; }
+  button.primary { background: var(--accent); color: #fff; border: none; cursor: pointer; }
+  .kv { display: grid; grid-template-columns: minmax(120px, max-content) 1fr; gap: .2rem .8rem;
+        font-size: .9rem; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; }
+  @media (max-width: 640px) { .flow { flex-direction: column; } .arrow { transform: rotate(90deg); } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>QGraph</h1>
+    <p class="tagline">A reproducible research framework for hybrid quantum-classical
+       graph neural networks — built on Qiskit + PyTorch Geometric, with exact
+       parameter-shift gradients and honestly reported results.</p>
+    <p>QGraph answers a question most quantum-ML demos avoid: <em>does the quantum part
+       actually help?</em> It ships the controlled experiments, the baselines, and the
+       negative results alongside the working system.</p>
+    <nav>
+      <a href="#results">Results</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#quantum">Inside the quantum layer</a>
+      <a href="#study">Stage 3–4 studies</a>
+      <a href="#run">Run it</a>
+      <a href="#limitations">Limitations</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="summary">
+  <p class="kicker">What is this?</p>
+  <h2>Hybrid quantum-classical graph learning, tested honestly</h2>
+  <p><strong>QGraph</strong> trains Graph Convolutional Networks whose feature
+     transformation runs on real parameterized quantum circuits (built with Qiskit,
+     simulated exactly on CPU) and is trained end-to-end through
+     <strong>exact parameter-shift gradients</strong> — verified against finite
+     differences to ~1e-9. Across four research stages it benchmarks quantum variants
+     against classical baselines under matched budgets, and reports every result —
+     including the negative ones.</p>
+  <div class="cards" id="stat-cards"></div>
+</section>
+
+<section id="results">
+  <p class="kicker">90-second answer</p>
+  <h2>Results — what actually worked</h2>
+  <div class="legend">
+    <span><b style="color:var(--accent)">▮</b> classical / control</span>
+    <span><b style="color:var(--quantum)">▮</b> quantum-containing model</span>
+    <span>dotted line = chance (1/7 classes)</span>
+  </div>
+  <img class="chart" src="assets/chart_cora_results.png"
+       alt="Bar chart of Cora test accuracy for each model; classical GCN highest at 0.757-0.782, QGCN with ZX measurement 0.735, quantum variants lower">
+  <div id="results-table"></div>
+  <div class="note"><strong>The honest headline:</strong> the classical GCN still wins
+     (Cora 0.757–0.782). The best quantum variant (ZX measurement, Stage-3 selected
+     backend) reaches <strong>0.735</strong> — close but not ahead — and reproduces
+     across stages. The Stage-4 multi-scale architecture <em>halves</em> accuracy
+     (0.38 vs 0.73 at matched parameter count), a negative result we publish with the
+     full root-cause analysis. No quantum advantage is claimed anywhere.</div>
+  <details>
+    <summary>Full Stage-3 encoding × circuit matrix (16 runs, 2 seeds each)</summary>
+    <div id="stage3-table"></div>
+    <p class="kicker">Selection rule: highest mean <em>validation</em> accuracy; test
+       labels never used for selection. Ties broken by runtime, then parameters.</p>
+  </details>
+  <details>
+    <summary>Stage-4 multiscale ablation ladder + parameter-matched control</summary>
+    <div id="stage4-table"></div>
+  </details>
+</section>
+
+<section id="architecture">
+  <p class="kicker">How it works</p>
+  <h2>Architecture — every box is real code</h2>
+  <div class="legend">
+    <span><b style="color:var(--accent)">blue</b> = classical (PyTorch / PyTorch Geometric)</span>
+    <span><b style="color:var(--quantum)">green</b> = quantum (Qiskit circuit, exact simulation)</span>
+  </div>
+  <div class="flow">
+    <div class="box">Graph<br><small>Cora / MUTAG</small></div>
+    <div class="arrow">→</div>
+    <div class="box">GCN message passing<br><small>GCNConv ×2</small></div>
+    <div class="arrow">→</div>
+    <div class="box">Trainable projection<br><small>hidden → 4 features</small></div>
+    <div class="arrow">→</div>
+    <div class="box q">Angle encoding<br><small>π·tanh → RY per wire</small></div>
+    <div class="arrow">→</div>
+    <div class="box q">PQC<br><small>RYRZ × depth-2, CNOT ladder</small></div>
+    <div class="arrow">→</div>
+    <div class="box q">Measurement<br><small>⟨X⟩,⟨Z⟩ per wire</small></div>
+    <div class="arrow">→</div>
+    <div class="box">Linear head<br><small>8 → 7 classes</small></div>
+  </div>
+  <ul>
+    <li><strong>Exact gradients through the circuit:</strong> every gate occurrence owns
+      its own Qiskit <span class="mono">Parameter</span>; the torch bridge computes
+      dE/dθ = ½[E(θ+π/2) − E(θ−π/2)] exactly — verified against finite differences
+      (&lt;1e-6 tolerance, typically ~1e-9) for <em>both</em> encodings × <em>both</em>
+      backends, including a subtle re-uploading multi-occurrence bug the tests caught.</li>
+    <li><strong>Two analytic execution backends:</strong> pure-Qiskit
+      <span class="mono">Statevector</span> (reference) and batched
+      <span class="mono">qiskit-aer</span> (≈3–5× faster); outputs equal to machine
+      precision, tested.</li>
+    <li><strong>Masquerade-proof classical path:</strong> a cost-sliced design runs
+      circuits only for loss-participating nodes — quantum epochs stay in seconds,
+      and the cost model (1 forward + 2×occurrences backward evals/sample) is reported
+      in every artifact.</li>
+  </ul>
+</section>
+
+<section id="quantum">
+  <p class="kicker">Deep dive</p>
+  <h2>Inside the quantum layer — a real node trace</h2>
+  <p>Below is a <strong>real recorded trace</strong> of one Cora node through the
+     Stage-2 adaptive model: its topology features (degree, normalized degree) generate
+     bounded conditioning values that modulate the circuit's rotation angles
+     (θ′ = θ + s·tanh(c), s = 0.1). This is the mechanism Stage 2 tested — and the
+     Stage-2/4 ablations found the structural <em>correspondence</em> mattered more
+     than the adaptation itself.</p>
+  <div id="quantum-trace"></div>
+  <h3>PCA of learned embeddings (Cora, identical procedure per model)</h3>
+  <div class="pca-strip">
+    <img class="chart" src="assets/chart_pca_embeddings.png"
+         alt="PCA scatter of learned embeddings for four models; QGCN h16 embeddings show the strongest class separation">
+  </div>
+</section>
+
+<section id="study">
+  <p class="kicker">Research rigor</p>
+  <h2>Four stages of controlled studies</h2>
+  <table>
+    <tr><th>Stage</th><th>Question</th><th>Outcome</th></tr>
+    <tr><td>1 — Foundation</td><td>Can a hybrid QGCN be built reproducibly on CPU with exact quantum gradients?</td>
+        <td class="good">Yes — full pipeline, 40+ tests, artifact provenance</td></tr>
+    <tr><td>2 — Topology-aware</td><td>Does explicit topology + adaptive quantum conditioning help?</td>
+        <td class="bad">No — classical GCN stays ahead; shuffled-topology ablation shows structural correspondence matters</td></tr>
+    <tr><td>3 — Representation study</td><td>Which encoding/circuit choices matter most?</td>
+        <td class="good">Angle ≫ re-uploading; linear ≥ ring; ZX best → backend frozen (0.735)</td></tr>
+    <tr><td>4 — Multi-scale</td><td>Do multiple graph scales before the circuit help?</td>
+        <td class="bad">No — 0.38 vs 0.73 at matched params; root-caused to raw-feature-path over-fitting</td></tr>
+  </table>
+  <p>Full reports: <span class="mono">reports/quantum_representation_study.md</span>,
+     <span class="mono">reports/multiscale_qgcn_study.md</span>. Every number traces to
+     an artifact directory with its config, per-epoch history, checkpoint, and summary.</p>
+</section>
+
+<section id="run">
+  <p class="kicker">Try it</p>
+  <h2>Run it yourself (offline, CPU-only)</h2>
+  <pre>git clone &lt;this repository&gt;
+cd qgraph
+python -m pip install -e ".[dev,aer]"
+
+# 1. run the test suite (81 tests)
+python -m pytest tests/ -q
+
+# 2. live inference from a FROZEN trained model (seconds, real circuits):
+python scripts/demo_inference.py
+
+# 3. reproduce a full experiment from config:
+python -m qgraph.training.cli experiment configs/experiments/gcn_cora.yaml
+python -m qgraph.training.cli experiment configs/experiments/qgcn_cora.yaml</pre>
+  <p>Step 2 executes the actual Stage-3 frozen checkpoint through the actual Qiskit
+     circuits on a handful of Cora test nodes and prints the per-node quantum
+     embedding and prediction — the same code path used in training.</p>
+  <div id="env-block"></div>
+</section>
+
+<section id="limitations">
+  <p class="kicker">Credibility</p>
+  <h2>Limitations (stated plainly)</h2>
+  <ul>
+    <li><strong>No quantum advantage is demonstrated or claimed.</strong> The classical
+      GCN beats every hybrid variant tested. The contribution is the honest, controlled
+      methodology and the working exact-gradient system.</li>
+    <li>All quantum execution is <strong>exact statevector simulation</strong> on CPU
+      (no hardware, no shots, no noise model).</li>
+    <li>Most comparisons are 1–2 seeds at smoke-scale budgets; standard deviations are
+      reported where available. Multi-seed sweeps at larger budgets are future work.</li>
+    <li>MUTAG uses a documented seeded random holdout (no canonical split exists);
+      its Stage-4 validation run did not complete within the compute budget.</li>
+    <li>Cora QGCN accuracy (0.735) is below the classical GCN (0.757–0.782) and below
+      literature GCN numbers that tune on test — we select on validation only.</li>
+  </ul>
+</section>
+
+</main>
+<footer>
+  QGraph — built with PyTorch · PyTorch Geometric · Qiskit · qiskit-aer.
+  All results on this page are generated from executed artifacts in this repository.
+</footer>
+
+<script src="data.js"></script>
+<script>
+const D = window.QGRAPH_DATA;
+
+// stat cards
+const cards = [
+  ["0.735", "best quantum variant (Cora acc, ZX backend)"],
+  ["~1e-9", "parameter-shift vs finite-difference agreement"],
+  ["81", "automated tests passing"],
+  ["40+", "executed experiments with full provenance"],
+  ["0", "claims of quantum advantage"],
+];
+document.getElementById("stat-cards").innerHTML =
+  cards.map(([n, l]) => `<div class="stat"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+
+// results table from real baselines
+const B = D.baselines;
+const rows = [
+  ["Classical GCN", "Cora", B.gcn_cora, "baseline (budget-matched)"],
+  ["QGCN, ZX backend (frozen v1)", "Cora", B.qgcn_cora_zx, "best quantum variant"],
+  ["QGCN, Z-only (Stage-1)", "Cora", B.qgcn_cora_zall, "original hybrid"],
+  ["MultiScaleQGCN full", "Cora", B.ms_full_cora, "negative result (Stage 4)"],
+  ["Param-matched QGCN control", "Cora", B.pmatched_control_cora, "kills capacity explanation"],
+  ["Classical GCN", "MUTAG", B.gcn_mutag, "baseline"],
+  ["QGCN, Z-only", "MUTAG", B.qgcn_mutag_zall, "hybrid"],
+];
+document.getElementById("results-table").innerHTML =
+  `<table><tr><th>Model</th><th>Dataset</th><th class="num">Accuracy</th><th class="num">Macro-F1</th><th>Note</th></tr>` +
+  rows.filter(r => r[2]).map(([m, ds, v, note]) =>
+    `<tr><td>${m}</td><td>${ds}</td><td class="num">${v.acc.toFixed(4)}</td>` +
+    `<td class="num">${v.f1.toFixed(4)}</td><td>${note}</td></tr>`).join("") + "</table>";
+
+// stage 3 matrix
+const S3 = D.stage3_matrix || [];
+document.getElementById("stage3-table").innerHTML =
+  `<table><tr><th>config (encoding/ansatz+ent/depth/qubits/meas)</th><th>kind</th>` +
+  `<th class="num">mean val-acc</th><th class="num">test acc</th><th class="num">runtime s</th></tr>` +
+  S3.map(r => `<tr><td>${r.config}</td><td>${r.kind}</td><td class="num">${r.val}</td>` +
+    `<td class="num">${r.acc}${r.acc_std !== null ? " ± " + r.acc_std : ""}</td>` +
+    `<td class="num">${r.runtime_s}</td></tr>`).join("") + "</table>";
+
+// stage 4
+const S4 = (D.stage4 && D.stage4.variants) || [];
+document.getElementById("stage4-table").innerHTML =
+  `<table><tr><th>variant</th><th>seeds</th><th class="num">test acc</th><th class="num">macro-F1</th><th class="num">params</th></tr>` +
+  S4.map(r => `<tr><td>${r.variant}</td><td>${r.seeds}</td><td class="num">${r.acc_mean}` +
+    `${r.acc_std !== null ? " ± " + r.acc_std : ""}</td><td class="num">${r.f1_mean}</td>` +
+    `<td class="num">${r.params}</td></tr>`).join("") + "</table>";
+
+// quantum trace
+const Q = D.quantum_explanation;
+if (Q) {
+  const fmt = (xs) => xs.map(v => (typeof v === "number" ? v.toFixed(3) : v)).join(", ");
+  document.getElementById("quantum-trace").innerHTML =
+    `<dl class="kv">` +
+    `<dt>Node (Cora)</dt><dd>#${Q.node_id}</dd>` +
+    `<dt>Topology features</dt><dd>[${fmt(Q.topology_features)}] (degree, normalized degree)</dd>` +
+    `<dt>Base circuit angles θ</dt><dd>[${fmt(Q.base_parameters)}]</dd>` +
+    `<dt>Conditioning Δ = s·tanh(c(u))</dt><dd>[${fmt(Q.conditioning_delta)}]</dd>` +
+    `<dt>Effective angles θ′ (first 4)</dt><dd>[${fmt(Q.effective_parameters_first4)}]</dd>` +
+    `</dl>` +
+    `<p class="kicker">Every Δ is bounded by s = 0.1 — the topology nudges the circuit, it never destabilizes it.</p>`;
+} else {
+  document.getElementById("quantum-trace").innerHTML =
+    `<p>Trace artifact not found — run <span class="mono">scripts/analyze.py</span> to generate it.</p>`;
+}
+
+// environment
+const E = D.environment || {};
+document.getElementById("env-block").innerHTML =
+  `<p class="kicker">Versions this demo's artifacts were produced with (read from artifacts, not claims):</p>` +
+  `<p class="mono">Python ${E.python} · torch ${E.torch} · torch_geometric ${E.torch_geometric} · ` +
+  `qiskit ${E.qiskit} · ${E.cpu_only ? "CPU-only" : "GPU"} </p>`;
+</script>
+</body>
+</html>

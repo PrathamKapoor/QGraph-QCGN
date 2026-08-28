@@ -1,0 +1,46 @@
+# Experiment: BasicQGCN on Cora (hybrid node classification).
+#
+# Cost note (honest reporting): quantum simulation runs on TRAIN nodes only per
+# epoch (~1-3 s/epoch with the aer backend on the dev machine). The aer backend
+# gives identical analytic expectations to 'statevector' but batches circuits
+# through qiskit-aer's C++ simulator.
+
+seed: 42
+device: cpu
+
+dataset:
+  name: cora
+  task: node_classification
+  root: data/raw
+  validation_split: 0.2
+  test_split: 0.2
+
+model:
+  hidden_dim: 16
+  num_layers: 2
+  dropout: 0.5
+  activation: relu
+
+quantum:
+  backend: aer_statevector   # falls back to 'statevector' if qiskit-aer is absent? NO:
+                             # this config requires qiskit-aer; use gcn-style backends
+                             # explicitly (see docs/experiments.md)
+  n_qubits: 4                # Pauli-Z measured per wire -> 4 quantum features
+  depth: 2                   # variational block repetitions
+  quantum_input_dim: 4       # trainable projection target; <= n_qubits
+  encoding: angle            # angle | reuploading
+  ansatz: ryrz               # RY+RZ rotation block per wire
+  entanglement: ring         # ring CNOT ladder after each block
+  measurement: z_all
+  theta_init_std: 0.1
+
+training:
+  epochs: 40                 # smoke scale: enough to demonstrate trainability
+  learning_rate: 0.05
+  weight_decay: 5.0e-4
+  patience: 15
+  optimizer: adam
+
+experiment:
+  name: qgcn_cora
+  output_dir: experiments

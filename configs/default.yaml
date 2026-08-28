@@ -1,0 +1,42 @@
+# =============================================================================
+# QGraph default configuration (CPU-first, deliberately small).
+#
+# Experiment YAMLs under configs/experiments/ must explicitly restate every
+# scientifically relevant value; this file exists so ad-hoc runs have sane,
+# documented starting points. Nothing here is a hidden scientific claim.
+# =============================================================================
+
+seed: 42                      # single project-level seed for python/numpy/torch
+device: cpu                   # 'cpu' | 'cuda' | 'auto'  (CPU-first policy)
+
+dataset:
+  name: synthetic_node        # cora | mutag | synthetic_node | synthetic_graph
+  task: node_classification   # node_classification | graph_classification
+  root: data/raw              # explicit download/cache location
+  validation_split: 0.2       # used only where no canonical public split exists
+  test_split: 0.2
+
+model:
+  hidden_dim: 16              # classical GNN embedding width
+  num_layers: 2               # graph convolution layers
+  dropout: 0.5
+  activation: relu
+  pooling: mean               # graph classification pooling: mean | sum | max
+
+# NOTE: deliberately NO 'quantum' section here. Building a hybrid model requires the
+# experiment YAML to define a quantum section explicitly (opt-in). A default-merged
+# quantum block would silently turn "classical baseline" runs into hybrid runs —
+# that bug actually occurred during development and is guarded against now
+# (runner reads the flag from the experiment file itself, not from merged config).
+
+training:
+  epochs: 60                  # smoke-scale epochs; increase via experiment configs only
+  learning_rate: 0.01
+  weight_decay: 5.0e-4
+  batch_size: 32              # graph classification only (node task trains full graph)
+  patience: 15                # early stopping patience on validation loss
+  optimizer: adam
+
+experiment:
+  name: default_run
+  output_dir: experiments

@@ -1,0 +1,31 @@
+# Experiment: classical GCN on MUTAG (graph classification baseline).
+
+seed: 42
+device: cpu
+
+dataset:
+  name: mutag
+  task: graph_classification
+  root: data/raw
+  split_seed: 42             # seeded random holdout (MUTAG has no canonical PyG split)
+  validation_split: 0.2
+  test_split: 0.2
+
+model:
+  hidden_dim: 16
+  num_layers: 2
+  dropout: 0.5
+  activation: relu
+  pooling: mean
+
+training:
+  epochs: 60
+  learning_rate: 0.01
+  weight_decay: 5.0e-4
+  batch_size: 32
+  patience: 15
+  optimizer: adam
+
+experiment:
+  name: gcn_mutag
+  output_dir: experiments

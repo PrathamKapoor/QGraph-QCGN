@@ -1,0 +1,15 @@
+# Hackathon Judging Matrix
+
+Where to point judges for each common category, with the concrete evidence to show.
+
+| Category | Project evidence | Where to show it | What to say |
+|---|---|---|---|
+| **Innovation** | Exact parameter-shift autograd bridge built directly on Qiskit 2.x (after qiskit-machine-learning proved 2.x-incompatible); per-occurrence parameter mapping keeping re-uploading gradients exact; measurement registry (ZX/XYZ basis-rotation templates) verified to ~1e-16 vs SparsePauliOp | `qgraph/quantum/bridge.py`, `qgraph/quantum/layer.py`, tests/test_adaptive_gradients.py | "We own the entire quantum-to-torch gradient path — including the subtle multi-occurrence shift rule — because no off-the-shelf bridge supports Qiskit 2.x; our finite-difference gate catches exactness bugs automatically." |
+| **Technical depth** | 4-stage research program; 81 automated tests incl. gradient-exactness gates; two analytic backends verified equal to machine precision; typed config validation; frozen-backend regression guards | `python -m pytest tests/ -q`; `docs/quantum_layer.md` | "Every scientific claim has a test or an artifact behind it. Our tests caught three real bugs during development — including one that silently turned classical baselines into hybrid runs." |
+| **Implementation** | Complete package (installable, CLI entry points), 40+ executed experiments with artifact directories (config + history + checkpoint + summary), live inference from frozen checkpoints | `scripts/demo_inference.py` live; `experiments/` tree | "The demo script loads a frozen checkpoint and executes real Qiskit circuits in seconds — the same code path used in training." |
+| **Impact (honest)** | Negative results with root-cause analysis: Stage-2 adaptive conditioning, Stage-4 multi-scale fusion (0.38 vs 0.73 at matched params) | `reports/multiscale_qgcn_study.md`; demo #study section | "We tested two plausible architecture ideas properly and both failed controlled comparisons. Knowing *why* (over-fitting via the raw-feature path) is the impact." |
+| **Usability** | One-command demo inference; offline static demo page; documented quick start; typed early errors ("Unknown dataset 'x'. Available: ...") | demo/index.html; README quick start | "A judge can run the live demo in one command and the whole suite in 15 seconds — CPU only, no credentials." |
+| **Presentation** | Offline demo page driven exclusively by real artifact JSON; charts generated from artifacts by scripts/build_demo.py | demo/index.html; demo/assets/*.png | "Nothing on the page is hardcoded — regenerate it with one script and you get the same numbers from the artifacts." |
+| **Reproducibility** | Single project seed; deterministic analytic simulation; per-run config+history+checkpoint+summary; budget-matched baselines; validation-only model selection | docs/reproducibility.md; any experiment dir | "The Stage-4 budget-matched control re-produced the Stage-3 recorded accuracy (0.735) exactly — that is what our reproducibility means in practice." |
+
+No scores are invented; categories map to evidence you can open live.

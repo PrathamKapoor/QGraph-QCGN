@@ -1,0 +1,47 @@
+# Stage 2 experiment: Ablation 1 - adaptive conditioning WITHOUT explicit topology input
+seed: 42
+device: cpu
+
+dataset:
+  name: cora
+  task: node_classification
+  root: data/raw
+  split_seed: 42
+
+model:
+  type: adaptive_topology_qgcn
+  hidden_dim: 16
+  num_layers: 2
+  dropout: 0.5
+  pooling: mean
+
+quantum:
+  backend: aer_statevector
+  n_qubits: 4
+  depth: 2
+  quantum_input_dim: 4
+  encoding: angle
+  ansatz: ryrz
+  entanglement: ring
+  measurement: z_all
+  theta_init_std: 0.1
+  adaptive:
+    enabled: true
+    scale: 0.1
+    hidden: 8
+
+topology:
+  features: [degree, normalized_degree]
+  enabled: false
+
+training:
+  epochs: 40
+  learning_rate: 0.05
+  weight_decay: 5.0e-4
+  batch_size: 16
+  patience: 15
+  optimizer: adam
+
+experiment:
+  name: ablation1_adaptive_no_topo_cora
+  output_dir: experiments

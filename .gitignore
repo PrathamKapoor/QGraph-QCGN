@@ -1,0 +1,33 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# --- Environments / secrets ---
+.env
+*.key
+secrets.yaml
+
+# --- Data: raw downloads are reproducible; keep dirs but not payloads ---
+data/raw/*
+!data/raw/.gitkeep
+!data/raw/README.md
+data/processed/*
+!data/processed/.gitkeep
+
+# --- Experiment artifacts (reproducible from configs) ---
+experiments/*
+!experiments/README.md
+
+# --- OS / editor noise ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

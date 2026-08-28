@@ -1,0 +1,46 @@
+# Experiment: BasicQGCN on MUTAG (hybrid graph classification).
+#
+# Graph-level pipeline: message passing -> node embeddings -> quantum transform
+# PER NODE -> mean pooling -> linear head. Simulation cost scales with NODES PER
+# BATCH; batch_size and depth kept small deliberately.
+
+seed: 42
+device: cpu
+
+dataset:
+  name: mutag
+  task: graph_classification
+  root: data/raw
+  split_seed: 42
+  validation_split: 0.2
+  test_split: 0.2
+
+model:
+  hidden_dim: 12
+  num_layers: 2
+  dropout: 0.2
+  activation: relu
+  pooling: mean              # classical global-mean pooling (only choice for now)
+
+quantum:
+  backend: aer_statevector
+  n_qubits: 4
+  depth: 1
+  quantum_input_dim: 4
+  encoding: angle
+  ansatz: ryrz
+  entanglement: ring
+  measurement: z_all
+  theta_init_std: 0.1
+
+training:
+  epochs: 30
+  learning_rate: 0.05
+  weight_decay: 5.0e-4
+  batch_size: 16
+  patience: 10
+  optimizer: adam
+
+experiment:
+  name: qgcn_mutag
+  output_dir: experiments

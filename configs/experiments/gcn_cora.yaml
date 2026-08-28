@@ -1,0 +1,29 @@
+# Experiment: classical GCN on Cora (node classification baseline).
+# All scientifically relevant values are explicit; no hidden defaults.
+
+seed: 42
+device: cpu
+
+dataset:
+  name: cora
+  task: node_classification
+  root: data/raw
+  validation_split: 0.2      # informational only: canonical public split is used
+  test_split: 0.2
+
+model:
+  hidden_dim: 16
+  num_layers: 2
+  dropout: 0.5
+  activation: relu
+
+training:
+  epochs: 100
+  learning_rate: 0.01
+  weight_decay: 5.0e-4
+  patience: 20
+  optimizer: adam
+
+experiment:
+  name: gcn_cora
+  output_dir: experiments
