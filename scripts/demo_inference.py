@@ -12,6 +12,12 @@ from __future__ import annotations
 import glob
 import os
 import sys
+from pathlib import Path
+
+# Allow `python scripts/demo_inference.py` from the repo root without installation.
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
 import torch
 
