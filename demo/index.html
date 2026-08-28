@@ -300,7 +300,9 @@ const rows = [
   ["MultiScaleQGCN full", "Cora", B.ms_full_cora, "negative result (Stage 4)"],
   ["Param-matched QGCN control", "Cora", B.pmatched_control_cora, "kills capacity explanation"],
   ["Classical GCN", "MUTAG", B.gcn_mutag, "baseline"],
-  ["QGCN, Z-only", "MUTAG", B.qgcn_mutag_zall, "hybrid"],
+  ["QGCN, Z-only", "MUTAG", B.qgcn_mutag_zall, "hybrid (Stage-2)"],
+  ["QGCN, ZX backend", "MUTAG", B.qgcn_mutag_zx, "frozen v1 backend — best hybrid"],
+  ["MultiScaleQGCN full", "MUTAG", B.ms_full_mutag, "negative result (agrees with Cora)"],
 ];
 document.getElementById("results-table").innerHTML =
   `<table><tr><th>Model</th><th>Dataset</th><th class="num">Accuracy</th><th class="num">Macro-F1</th><th>Note</th></tr>` +

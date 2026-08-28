@@ -44,14 +44,18 @@ def collect_stage_baselines() -> dict:
     qgcn = first_run("*_qgcn_cora", exclude=not_stage4 + ("topology", "adaptive"))
     gcn_m = first_run("2026-*_gcn_mutag")
     qgcn_m = first_run("*_qgcn_mutag", exclude=not_stage4 + ("topology", "adaptive"))
+    zx_m = first_run("*mutag_qgcn_zx_base*")
+    ms_m = first_run("*mutag_ms_full*")
     zx = first_run("*qgcn_h16_budgetmatch*")
     ms = None
-    ms_runs = sorted(glob.glob(str(ROOT / "experiments" / "multiscale" / "*ms_full_s42*" / "summary.json")))
+    ms_runs = [r for r in sorted(glob.glob(str(ROOT / "experiments" / "multiscale" / "*ms_full_s42*" / "summary.json")))
+               if "mutag" not in r]
     if ms_runs:
         ms = json.loads(open(ms_runs[-1]).read())
     ctrl = None
-    ctrl_runs = sorted(glob.glob(str(ROOT / "experiments" / "multiscale" /
-                                     "*pmatched_true*" / "summary.json")))
+    ctrl_runs = [r for r in sorted(glob.glob(str(ROOT / "experiments" / "multiscale" /
+                                            "*pmatched_true*" / "summary.json")))
+                 if "mutag" not in r]
     if ctrl_runs:
         ctrl = json.loads(open(ctrl_runs[-1]).read())
 
@@ -70,6 +74,12 @@ def collect_stage_baselines() -> dict:
     if qgcn_m:
         out["qgcn_mutag_zall"] = {"acc": qgcn_m["test_metrics"]["accuracy"],
                                   "f1": qgcn_m["test_metrics"]["f1_macro"]}
+    if zx_m:
+        out["qgcn_mutag_zx"] = {"acc": zx_m["test_metrics"]["accuracy"],
+                                "f1": zx_m["test_metrics"]["f1_macro"]}
+    if ms_m:
+        out["ms_full_mutag"] = {"acc": ms_m["test_metrics"]["accuracy"],
+                                "f1": ms_m["test_metrics"]["f1_macro"]}
     if ms:
         out["ms_full_cora"] = {"acc": ms["test_metrics"]["accuracy"],
                                "f1": ms["test_metrics"]["f1_macro"]}

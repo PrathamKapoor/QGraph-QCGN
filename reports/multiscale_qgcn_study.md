@@ -50,12 +50,20 @@ degradation is NOT explained by parameter count.
 6. **Gradients are healthy everywhere** (θ mean |grad| ≈ 0.014-0.024 across models):
    the failure is representational/optimization-interactive, not a low-gradient regime.
 
-## MUTAG cross-check
+## MUTAG cross-check — COMPLETED (runs finished after the initial report)
 
-QGCN-zx baseline launched (431 s/epoch measured; 30-epoch run ≈ 3.6 h); ms_full MUTAG
-queued behind it. Given the unambiguous Cora result and the parameter-matched control,
-MUTAG validation was deprioritized in favor of documenting the finding; configs are
-saved (configs/experiments/multiscale/manual_m4_mutag_*.yaml) and runnable as-is.
+Both deferred runs completed (seed 42, qbackend_v1, 30 epochs):
+
+| MUTAG variant | test acc | macro-F1 | params | train time |
+|---|---|---|---|---|
+| QGCN h12, ZX backend (baseline) | **0.7568** | 0.6563 | 338 | 12,191 s |
+| ms_full (h0+h1+h2+hg, concat) | **0.7027** | 0.4127 | ~338+ | 4,839 s |
+
+**MUTAG agrees with Cora:** under the identical frozen backend, multi-scale fusion
+underperforms the plain QGCN (accuracy −5.4 pp, macro-F1 −24.4 pp). Additional
+observation: the ZX backend itself helps on MUTAG (0.7568 vs 0.7027 for the Stage-2
+Z-only QGCN) — consistent with the Stage-3 measurement study. The multi-scale
+conclusion is now cross-dataset: Cora AND MUTAG both say no.
 
 ## Answers to the Phase-X question grid
 
@@ -68,7 +76,7 @@ saved (configs/experiments/multiscale/manual_m4_mutag_*.yaml) and runnable as-is
 - Does effective rank change? Not collapse — 3.63 vs 3.24-4.56 — but separation degrades.
 - Does runtime increase? Yes: ~1020 s vs ~750-1360 s for controls at 40 epochs
   (multi-scale adds projections; quantum cost identical by design).
-- Does Cora vs MUTAG agree? MUTAG in-flight at report time (see above).
+- Does Cora vs MUTAG agree? **Yes** — both datasets show multi-scale fusion underperforming the plain QGCN under qbackend_v1.
 - Same conclusion across seeds? ms_full across seeds 42/43: 0.3805 ± 0.0163 — tight.
 
 ## Recommended Stage-5 direction

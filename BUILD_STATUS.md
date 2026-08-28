@@ -287,8 +287,10 @@ README.md · PROJECT_DECISIONS.md · this file.
   variant with MORE capacity is WORSE (0.325); mean fusion dilutes the shortcut and is
   the least-bad multiscale form (0.453); separation ratio degrades (1.15 vs 1.61-1.89);
   effective rank does NOT collapse (3.63); gradients healthy — not a low-gradient regime.
-- MUTAG: zx baseline measured at 431 s/epoch (~3.6 h/run); runs launched and left
-  in-flight; configs saved for exact resumption.
+- MUTAG (completed after the initial report): qbackend_v1 QGCN-zx baseline 0.7568
+  (F1 0.6563) vs ms_full 0.7027 (F1 0.4127) — MUTAG AGREES with Cora: multi-scale
+  fusion underperforms; also ZX > Z-only on MUTAG (0.7568 vs 0.7027), consistent
+  with Stage-3.
 - Full evidence + Stage-5 recommendation: reports/multiscale_qgcn_study.md
   (recommendation: drop concat/mean multi-scale fusion; if revisited, regularize/gate
   the h0 path; QGCN capacity is not the bottleneck — target quantum-feature expressivity).

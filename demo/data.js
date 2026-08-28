@@ -23,6 +23,14 @@ window.QGRAPH_DATA = {
    "acc": 0.7027027027027027,
    "f1": 0.4126984126984127
   },
+  "qgcn_mutag_zx": {
+   "acc": 0.7567567567567568,
+   "f1": 0.6563467492260062
+  },
+  "ms_full_mutag": {
+   "acc": 0.7027027027027027,
+   "f1": 0.4126984126984127
+  },
   "ms_full_cora": {
    "acc": 0.369,
    "f1": 0.3903409646667303
@@ -54632,12 +54640,5 @@ window.QGRAPH_DATA = {
   "qiskit": "2.5.1",
   "cpu_only": true
  },
- "generated_note": "All numbers on this page were read from executed experiment artifacts in this repository (experiments/, data/processed/analysis/). Nothing is hardcoded.",
- "notebook_live": {
-  "accuracy": 0.735,
-  "macro_f1": 0.7293,
-  "checkpoint": "C:/Projects/Quantum Hackathon/experiments/multiscale/2026-08-28_215747_manual_m4_cora_qgcn_h16_budgetmatch_s42_s42",
-  "measured_at": "2026-08-29 00:17",
-  "note": "Accuracy measured LIVE by reproducible_results.ipynb through the real Qiskit circuits after this notebook's last Run All \u2014 including any weight/value changes made there."
- }
+ "generated_note": "All numbers on this page were read from executed experiment artifacts in this repository (experiments/, data/processed/analysis/). Nothing is hardcoded."
 };
