@@ -11,6 +11,7 @@ negative results.
 | | |
 |---|---|
 | **Demo** | Open `demo/index.html` (offline) + `python scripts/demo_inference.py` (live quantum inference from a frozen checkpoint, ~10 s) |
+| **Reproducibility notebook** | `notebooks/reproducible_results.ipynb` — executed, cell-by-cell regeneration of every reported number (Restart & Run All) |
 | **Results** | Best quantum variant **0.735** Cora accuracy vs classical GCN **0.757–0.782** — no quantum advantage claimed; Stage-4 negative result root-caused |
 | **Tests** | `python -m pytest tests/ -q` → 81 passed |
 | **Quick start** | `python -m pip install -e ".[dev,aer]"` → `python -m qgraph.training.cli prepare-data` → run an experiment YAML |

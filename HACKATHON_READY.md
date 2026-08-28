@@ -34,6 +34,7 @@ experiments, matched baselines, and honestly reported (mostly negative) results.
 - [x] No placeholder content (scanned demo/, docs/, README)
 - [x] No broken links in demo page (relative assets only)
 - [x] Tests pass (81/81)
+- [x] Reproducibility notebook executed and stored (notebooks/reproducible_results.ipynb)
 - [x] Application starts (CLI + live demo verified this build)
 - [x] Main demo works (live inference reproduced 0.735 exactly)
 - [x] Research artifacts preserved (experiments/ untouched; demo is read-only)

@@ -154,15 +154,24 @@ def make_charts(baselines: dict) -> list:
             vals.append(baselines[key]["acc"])
     if labels:
         fig, ax = plt.subplots(figsize=(8, 4.2))
-        colors = ["#2c7fb8" if "GCN" in l or "control" in l else "#41ab5d" for l in labels]
+        # quantum-containing models green, classical/control blue
+        def is_quantum(label: str) -> bool:
+            return label.startswith(("QGCN", "MultiScale"))
+        colors = ["#41ab5d" if is_quantum(l) else "#2c7fb8" for l in labels]
         bars = ax.barh(labels[::-1], vals[::-1], color=colors[::-1])
         ax.set_xlabel("Cora test accuracy")
         ax.set_title("Cora node-classification accuracy (all values from real runs)")
         ax.set_xlim(0, 1.0)
         for b, v in zip(bars, vals[::-1]):
             ax.text(v + 0.01, b.get_y() + b.get_height() / 2, f"{v:.3f}", va="center", fontsize=9)
-        ax.axvline(1/7, color="#999999", linestyle=":", linewidth=1)
-        ax.text(1/7 + 0.005, -0.45, "chance (1/7)", fontsize=8, color="#666666")
+        ax.axvline(1 / 7, color="#999999", linestyle=":", linewidth=1)
+        ax.annotate("chance (1/7)", xy=(1 / 7 + 0.01, len(labels) - 0.55),
+                    fontsize=8, color="#666666")
+        from matplotlib.patches import Patch
+
+        ax.legend(handles=[Patch(color="#2c7fb8", label="classical / control"),
+                           Patch(color="#41ab5d", label="quantum-containing model")],
+                  loc="lower right", fontsize=8)
         fig.tight_layout()
         p = ASSETS / "chart_cora_results.png"
         fig.savefig(p, dpi=140)
