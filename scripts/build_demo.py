@@ -32,21 +32,26 @@ def collect_stage_baselines() -> dict:
     """Frozen headline results, read from actual summary.json files."""
     out = {}
 
-    def first_run(pattern):
+    def first_run(pattern, exclude=()):
         runs = sorted(glob.glob(str(ROOT / "experiments" / pattern / "summary.json")))
+        runs += sorted(glob.glob(str(ROOT / "experiments" / "**" / pattern / "summary.json")))
+        runs = [r for r in runs
+                if not any(x in r for x in exclude)]
         return json.loads(open(runs[-1]).read()) if runs else None
 
+    not_stage4 = ("multiscale", "manual_", "budgetmatch")
     gcn = first_run("2026-*_gcn_cora")
-    qgcn = first_run("2026-*_qgcn_cora")
+    qgcn = first_run("*_qgcn_cora", exclude=not_stage4 + ("topology", "adaptive"))
     gcn_m = first_run("2026-*_gcn_mutag")
-    qgcn_m = first_run("2026-*_qgcn_mutag")
-    zx = first_run("2026-*_qgcn_h16_budgetmatch*") or first_run("*qgcn_h16_budgetmatch*")
+    qgcn_m = first_run("*_qgcn_mutag", exclude=not_stage4 + ("topology", "adaptive"))
+    zx = first_run("*qgcn_h16_budgetmatch*")
     ms = None
     ms_runs = sorted(glob.glob(str(ROOT / "experiments" / "multiscale" / "*ms_full_s42*" / "summary.json")))
     if ms_runs:
         ms = json.loads(open(ms_runs[-1]).read())
     ctrl = None
-    ctrl_runs = sorted(glob.glob(str(ROOT / "experiments" / "multiscale" / "*pmatched_true*summary.json")))
+    ctrl_runs = sorted(glob.glob(str(ROOT / "experiments" / "multiscale" /
+                                     "*pmatched_true*" / "summary.json")))
     if ctrl_runs:
         ctrl = json.loads(open(ctrl_runs[-1]).read())
 
