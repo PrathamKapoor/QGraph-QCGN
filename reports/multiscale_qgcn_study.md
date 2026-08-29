@@ -93,6 +93,7 @@ conclusion is now cross-dataset: Cora AND MUTAG both say no.
 ## Limitations
 
 Single seed for most variants (2 for ms_full/ms_h0/gcn); smoke-scale epochs; MUTAG
-in-flight; the multiscale family was tested at one fusion width (scale_dim=8) — the
+validation subsequently completed and agreed with Cora; the multiscale family was
+tested at one fusion width (scale_dim=8) — the
 conclusion "as formulated" is scoped to this design family, not to all conceivable
 multi-scale architectures.

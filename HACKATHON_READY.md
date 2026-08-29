@@ -51,7 +51,7 @@ python -m qgraph.training.cli experiment configs/experiments/gcn_cora.yaml
 ```
 
 ## Known limitations
-- MUTAG Stage-4 validation runs did not complete within the compute budget (configs
-  saved; baseline measured at 431 s/epoch).
+- MUTAG Stage-4 validation COMPLETED after the initial ship: QGCN-zx 0.7568 vs
+  ms_full 0.7027 — confirms the Cora negative result cross-dataset.
 - Most comparisons are 1–2 seeds at smoke-scale budgets.
 - Simulator-only quantum execution (analytic statevector; no hardware/noise).

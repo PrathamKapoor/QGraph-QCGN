@@ -253,7 +253,8 @@ python -m qgraph.training.cli experiment configs/experiments/qgcn_cora.yaml</pre
     <li>Most comparisons are 1–2 seeds at smoke-scale budgets; standard deviations are
       reported where available. Multi-seed sweeps at larger budgets are future work.</li>
     <li>MUTAG uses a documented seeded random holdout (no canonical split exists);
-      its Stage-4 validation run did not complete within the compute budget.</li>
+      its Stage-4 validation confirmed the finding cross-dataset (QGCN-ZX 0.757 vs
+      multi-scale 0.703).</li>
     <li>Cora QGCN accuracy (0.735) is below the classical GCN (0.757–0.782) and below
       literature GCN numbers that tune on test — we select on validation only.</li>
   </ul>

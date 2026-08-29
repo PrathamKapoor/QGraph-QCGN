@@ -76,3 +76,43 @@ within the compute budget.
 Per the Stage-4 recommendation: drop the failing multi-scale fusion; investigate
 trainable measurement axes / input-feature selection for the quantum layer; run
 multi-seed (≥5) sweeps of the Stage-3 matrix.
+
+**Why quantum at all?**
+Because quantum-ML claims are common and rarely tested rigorously. The project's value
+proposition is making the question answerable, not assuming an answer.
+
+**Why graphs?**
+Graph-structured data (molecules, citation networks) is a natural fit for testing
+whether a quantum feature transform adds anything beyond what message passing already
+captures — a strong, well-understood classical baseline exists.
+
+**Why Qiskit?**
+Owner directive, and it is the maintained open-source stack with native Python 3.13
+support. The project deliberately owns its torch<->Qiskit gradient bridge rather than
+depending on the (2.x-incompatible) qiskit-machine-learning integration.
+
+**How many qubits? What simulator? Was real quantum hardware used?**
+4 qubits (2 and 6 also studied in Stage 3). Exact analytic statevector simulation via
+`qiskit.quantum_info.Statevector` and batched `qiskit-aer` — no shots, no hardware, no
+noise model. Real hardware was never used.
+
+**How was the gradient calculated and verified?**
+Exact parameter-shift rule: dE/dθ = ½[E(θ+π/2) − E(θ−π/2)] per gate occurrence,
+implemented as a custom torch autograd bridge. Verified against central finite
+differences to <1e-6 (typically ~1e-9) for all parameter groups, both encodings, both
+backends (`tests/test_quantum.py`, `tests/test_adaptive_gradients.py`).
+
+**What was the best QGCN configuration?**
+angle encoding / RY-RZ ansatz / linear entanglement / depth 2 / 4 qubits / ZX
+measurement (frozen as QBACKEND_V1): Cora 0.735, MUTAG 0.7568.
+
+**Why does multi-scale hurt?**
+Diagnostics show classical over-fitting through the raw-feature scale path (an
+unregularized projection of the 1433-dim input bypassing graph structure): training
+loss → ~0.28 while validation stalls; a wider variant is worse (0.325); mean-fusion
+diluting that path is the least-bad variant (0.453). See
+reports/multiscale_qgcn_study.md.
+
+**How many seeds?**
+Most Cora comparisons: 1–2 seeds (42, 43); Stage-3 matrix rows have 2. MUTAG
+validations: 1 seed. Multi-seed (≥5) expansion is future work.

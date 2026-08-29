@@ -94,6 +94,11 @@ network/credentials required.
 ## SUBMISSION STATUS
 READY.
 
+## ADDENDUM (post-ship)
+The deferred MUTAG Stage-4 runs completed: QGCN-zx 0.7568 vs ms_full 0.7027 — MUTAG
+confirms the Cora negative result. Remaining issue 1 is therefore resolved; see
+reports/multiscale_qgcn_study.md and reports/final_submission_audit.md.
+
 ## REMAINING ISSUES
 1. MUTAG Stage-4 validation incomplete (configs saved; ~3.6 h/run measured).
 2. Multi-seed depth (≥5 seeds) deferred.
